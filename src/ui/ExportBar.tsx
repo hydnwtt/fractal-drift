@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { useRenderer } from './EngineContext';
 import { exportPNG } from '../export/png';
 import { VideoRecorder } from '../export/video';
+import { Button, Icon } from './retro/Win98';
 
 export function ExportBar() {
   const renderer = useRenderer();
@@ -53,31 +54,21 @@ export function ExportBar() {
 
   return (
     <div className="flex items-center gap-2">
-      <button
-        onClick={() => exportPNG(renderer, scale)}
-        className="rounded bg-white/5 px-2 py-1 text-xs text-cyan-100 hover:bg-white/10"
-        title="Save PNG (S)"
-      >
-        📷 PNG
-      </button>
+      <Button onClick={() => exportPNG(renderer, scale)} title="Save PNG (S)">
+        <Icon name="paint_file" /> Save PNG
+      </Button>
       <select
+        className="win-select"
         value={scale}
         onChange={(e) => setScale(parseInt(e.target.value))}
-        className="rounded bg-black/40 px-1 py-1 text-xs text-cyan-100"
       >
         <option value={1}>1×</option>
         <option value={2}>2×</option>
         <option value={4}>4×</option>
       </select>
-      <button
-        onClick={toggleRecord}
-        className={`rounded px-2 py-1 text-xs ${
-          recording ? 'bg-magenta-neon/30 text-magenta-neon shadow-neon-magenta' : 'bg-white/5 text-cyan-100 hover:bg-white/10'
-        }`}
-        title="Record WebM (R)"
-      >
-        {recording ? `⏺ ${elapsed.toFixed(0)}s` : '⏺ Record'}
-      </button>
+      <Button active={recording} onClick={toggleRecord} title="Record WebM (R)">
+        <Icon name="cd_audio_cd" /> {recording ? `Rec ${elapsed.toFixed(0)}s` : 'Record'}
+      </Button>
     </div>
   );
 }

@@ -110,18 +110,34 @@ export default function App() {
 
   if (error) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#05070d] p-8 text-center">
-        <div className="glass max-w-md rounded-2xl p-8 text-white">
-          <h1 className="neon-text mb-3 text-lg font-bold tracking-widest text-cyan-100">
-            FRACTAL DRIFT
-          </h1>
-          <p className="text-sm text-white/70">
-            This visualizer needs <strong>WebGL2</strong>, which isn’t available here.
-          </p>
-          <p className="mt-2 text-xs text-white/40">{error}</p>
-          <p className="mt-4 text-xs text-white/50">
-            Try a recent Chrome, Edge, Firefox, or Safari with hardware acceleration enabled.
-          </p>
+      <div
+        className="flex h-full w-full items-center justify-center p-8"
+        style={{ background: 'var(--c98-teal)' }}
+      >
+        <div className="win-window" style={{ maxWidth: 420 }}>
+          <div className="win-titlebar">
+            <img src={`${import.meta.env.BASE_URL}icons/msg_warning.png`} alt="" width={16} height={16} style={{ imageRendering: 'pixelated' }} />
+            <span className="win-caption">Fractal Drift</span>
+            <button className="win-caption-btn" aria-label="close">✕</button>
+          </div>
+          <div className="flex gap-3" style={{ padding: 16 }}>
+            <img
+              src={`${import.meta.env.BASE_URL}icons/msg_warning.png`}
+              alt=""
+              width={32}
+              height={32}
+              style={{ imageRendering: 'pixelated', flex: '0 0 auto' }}
+            />
+            <div className="win-well" style={{ flex: 1 }}>
+              <p style={{ margin: 0 }}>
+                This visualizer needs <strong>WebGL2</strong>, which isn’t available here.
+              </p>
+              <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{error}</p>
+              <p style={{ margin: '8px 0 0' }}>
+                Try a recent Chrome, Edge, Firefox, or Safari with hardware acceleration enabled.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -148,15 +164,19 @@ export default function App() {
         {uiHidden && (
           <button
             onClick={() => useStore.getState().setUiHidden(false)}
-            className="glass section-label absolute right-3 top-3 z-20 rounded-sm px-3 py-1.5 text-xs uppercase tracking-wide text-cyan-100 opacity-50 transition hover:opacity-100"
+            className="win-btn absolute right-3 top-3 z-20"
             title="Show UI (H)"
           >
-            ☰ Controls
+            <img
+              src={`${import.meta.env.BASE_URL}icons/channels.png`}
+              alt=""
+              width={16}
+              height={16}
+              style={{ imageRendering: 'pixelated' }}
+            />
+            Controls
           </button>
         )}
-
-        {/* faint CRT scanline + vignette ambience over the whole view */}
-        <div className="crt-overlay" />
       </div>
     </EngineContext.Provider>
   );

@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { LIBRARY } from '../presets/library';
 import { applyPreset, buildShareUrl, stateToPreset } from '../presets/serialize';
 import { surprise, mutate } from '../presets/mutate';
+import { Button, Icon } from './retro/Win98';
 
 export function PresetBar() {
   const sceneId = useStore((s) => s.sceneId);
@@ -42,35 +43,21 @@ export function PresetBar() {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-1">
         {presets.map((p) => (
-          <button
-            key={p.name}
-            onClick={() => applyPreset(p)}
-            className="rounded bg-white/5 px-2 py-0.5 text-[11px] text-cyan-100 hover:bg-white/10"
-          >
+          <Button key={p.name} size="sm" onClick={() => applyPreset(p)}>
             {p.name}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex gap-1">
-        <button
-          onClick={onSurprise}
-          className="flex-1 rounded bg-gradient-to-r from-cyan-neon/30 to-magenta-neon/30 px-2 py-1 text-xs text-white hover:brightness-125"
-        >
-          ✨ Surprise
-        </button>
-        <button
-          onClick={onMutate}
-          className="flex-1 rounded bg-white/5 px-2 py-1 text-xs text-cyan-100 hover:bg-white/10"
-          title="Mutate current (M)"
-        >
-          🧬 Mutate
-        </button>
-        <button
-          onClick={onShare}
-          className="flex-1 rounded bg-white/5 px-2 py-1 text-xs text-cyan-100 hover:bg-white/10"
-        >
-          {copied ? '✓ Copied' : '🔗 Share'}
-        </button>
+        <Button className="flex-1" onClick={onSurprise}>
+          <Icon name="joystick" /> Surprise
+        </Button>
+        <Button className="flex-1" onClick={onMutate} title="Mutate current (M)">
+          <Icon name="settings_gear" /> Mutate
+        </Button>
+        <Button className="flex-1" onClick={onShare}>
+          <Icon name="world" /> {copied ? 'Copied' : 'Share'}
+        </Button>
       </div>
     </div>
   );

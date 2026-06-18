@@ -1,5 +1,7 @@
-// The glassmorphic synth console: scene tabs, generated param controls, palette
-// bar, audio panel, preset bar, export bar, plus rider/quality/media controls.
+// The control panel, skinned as a Win9x application window: gradient title bar
+// with caption buttons, a menu strip, a scrollable silver body of group-box
+// sections (scene tabs, generated param controls, palette, audio, presets,
+// rider/quality), and a sunken status bar. The fractal render is untouched.
 
 import { useRef, useState } from 'react';
 import { useStore } from '../store';
@@ -12,10 +14,12 @@ import { PresetBar } from './PresetBar';
 import { ExportBar } from './ExportBar';
 import { PALETTES, getPalette } from '../palette/cosine';
 import { SKINS } from '../overlay/Rider';
+import { Button, Fieldset, Icon, StatusBar } from './retro/Win98';
 import type { Quality } from '../engine/types';
 
 export function Panel() {
   const sceneId = useStore((s) => s.sceneId);
+  const playing = useStore((s) => s.playing);
   const entry = getSceneEntry(sceneId);
   const descs = descriptorsForScene(sceneId);
 
@@ -27,99 +31,112 @@ export function Panel() {
   }
 
   return (
-    <div className="glass scanlines scrollbar-thin flex h-full w-[330px] flex-col gap-3 overflow-y-auto rounded-lg p-3 font-mono text-white">
-      <Header />
-      <SceneTabs />
-      <p className="border-l-2 border-magenta-neon/50 pl-2 text-[11px] leading-snug text-cyan-100/55">
-        {entry.description}
-      </p>
+    <div className="win-window flex h-full flex-col" style={{ width: 340 }}>
+      <TitleBar />
+      <MenuStrip />
 
-      <Section title="Source / Media" defaultOpen>
-        <MediaControls />
-      </Section>
+      <div className="win-scroll flex flex-1 flex-col gap-2 overflow-y-auto" style={{ padding: 6, background: 'var(--surface-chrome)' }}>
+        <SceneTabs />
+        <div className="win-well">{entry.description}</div>
 
-      {Object.entries(groups).map(([g, list]) => (
-        <Section key={g} title={g} defaultOpen={g === 'Fractal' || g === 'Motion' || g === 'Sim'}>
-          {list.map((d) => (
-            <Control key={d.id} desc={d} />
-          ))}
+        <Section title="Source / Media" icon="camera3" defaultOpen>
+          <MediaControls />
         </Section>
-      ))}
 
-      <Section title="Palette" defaultOpen>
-        <PaletteBar />
-      </Section>
+        {Object.entries(groups).map(([g, list]) => (
+          <Section key={g} title={g} icon="settings_gear" defaultOpen={g === 'Fractal' || g === 'Motion' || g === 'Sim'}>
+            {list.map((d) => (
+              <Control key={d.id} desc={d} />
+            ))}
+          </Section>
+        ))}
 
-      <Section title="Audio — Dancing Flames">
-        <AudioPanel />
-      </Section>
+        <Section title="Palette" icon="paint_file" defaultOpen>
+          <PaletteBar />
+        </Section>
 
-      <Section title="Presets" defaultOpen>
-        <PresetBar />
-      </Section>
+        <Section title="Audio — Dancing Flames" icon="multimedia">
+          <AudioPanel />
+        </Section>
 
-      <Section title="Rider & Quality">
-        <RiderQuality />
-      </Section>
+        <Section title="Presets" icon="directory_closed" defaultOpen>
+          <PresetBar />
+        </Section>
 
-      <div className="mt-auto border-t border-white/10 pt-2">
-        <ExportBar />
+        <Section title="Rider & Quality" icon="joystick">
+          <RiderQuality />
+        </Section>
+
+        <Section title="Export" icon="cd_audio_cd" defaultOpen>
+          <ExportBar />
+        </Section>
+      </div>
+
+      <StatusBar
+        segments={[
+          { label: entry.label, icon: 'multimedia' },
+          { label: playing ? 'Running' : 'Paused', grow: true },
+          { label: `${descs.length} object(s)` },
+        ]}
+      />
+    </div>
+  );
+}
+
+function TitleBar() {
+  const setUiHidden = useStore((s) => s.setUiHidden);
+  return (
+    <div className="win-titlebar">
+      <Icon name="channels" size={16} />
+      <span className="win-caption">Fractal Drift</span>
+      <div className="flex" style={{ gap: 2 }}>
+        <button className="win-caption-btn" onClick={() => setUiHidden(true)} aria-label="minimize">
+          <span style={{ width: 6, height: 2, background: 'var(--c98-black)', marginTop: 5 }} />
+        </button>
+        <button className="win-caption-btn" onClick={() => setUiHidden(true)} aria-label="close">
+          ✕
+        </button>
       </div>
     </div>
   );
 }
 
-function Header() {
+function MenuStrip() {
   const playing = useStore((s) => s.playing);
   const togglePlay = useStore((s) => s.togglePlay);
-  const setUiHidden = useStore((s) => s.setUiHidden);
   return (
-    <div className="flex items-center justify-between">
-      <h1 className="brand text-base">FRACTAL DRIFT</h1>
-      <div className="flex gap-1">
-        <button
-          onClick={togglePlay}
-          className="rounded-sm border border-cyan-neon/40 bg-cyan-neon/10 px-2 py-1 text-xs text-cyan-100 shadow-neon transition hover:bg-cyan-neon/20"
-          title="Play/Pause (Space)"
-        >
-          {playing ? '⏸' : '▶'}
-        </button>
-        <button
-          onClick={() => setUiHidden(true)}
-          className="rounded-sm border border-magenta-neon/40 bg-magenta-neon/10 px-2 py-1 text-xs text-magenta-neon transition hover:bg-magenta-neon/20"
-          title="Hide UI (H)"
-        >
-          ⤫
-        </button>
+    <div className="win-menubar" style={{ justifyContent: 'space-between' }}>
+      <div className="flex">
+        <span className="win-menu-item"><u>F</u>ile</span>
+        <span className="win-menu-item"><u>E</u>dit</span>
+        <span className="win-menu-item"><u>V</u>iew</span>
+        <span className="win-menu-item"><u>H</u>elp</span>
       </div>
+      <Button size="sm" onClick={togglePlay} title="Play/Pause (Space)">
+        {playing ? '❚❚ Pause' : '► Play'}
+      </Button>
     </div>
   );
 }
 
 function Section({
   title,
+  icon,
   children,
   defaultOpen = false,
 }: {
   title: string;
+  icon?: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="rounded-sm border border-white/5 bg-black/30 p-2">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="section-label flex w-full items-center justify-between text-[11px] font-semibold uppercase text-cyan-200/85"
-      >
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-[3px] bg-magenta-neon shadow-neon-magenta" />
-          {title}
-        </span>
-        <span className="text-magenta-neon/70">{open ? '▾' : '▸'}</span>
-      </button>
-      {open && <div className="mt-2 flex flex-col gap-1">{children}</div>}
-    </div>
+    <Fieldset legend={title} icon={icon} collapsible open={open} onToggle={() => setOpen((o) => !o)}>
+      <div className="flex flex-col gap-1" style={{ marginTop: 4 }}>
+        {children}
+      </div>
+    </Fieldset>
   );
 }
 
@@ -131,26 +148,45 @@ function PaletteBar() {
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-4 gap-1">
-        {PALETTES.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => setPalette(p.id)}
-            title={p.label}
-            className={`h-7 rounded ${paletteId === p.id ? 'ring-2 ring-cyan-neon' : 'ring-1 ring-white/10'}`}
-            style={{ background: paletteGradient(p.id) }}
-          />
-        ))}
+        {PALETTES.map((p) => {
+          const on = paletteId === p.id;
+          return (
+            <button
+              key={p.id}
+              onClick={() => setPalette(p.id)}
+              title={p.label}
+              style={{
+                height: 26,
+                border: 'none',
+                padding: on ? 2 : 0,
+                boxShadow: 'var(--bevel-field)',
+                background: 'var(--c98-white)',
+                cursor: 'pointer',
+              }}
+            >
+              <span
+                style={{
+                  display: 'block',
+                  height: '100%',
+                  background: paletteGradient(p.id),
+                  outline: on ? 'var(--focus-outline)' : 'none',
+                }}
+              />
+            </button>
+          );
+        })}
       </div>
-      <label className="flex items-center gap-2 text-[11px] text-cyan-200/70">
-        Cycle
+      <label className="flex items-center gap-2" style={{ fontSize: 11 }}>
+        <span style={{ width: 40 }}>Cycle</span>
         <input
           type="range"
+          className="win-slider"
           min={0}
           max={2}
           step={0.01}
           value={cycleSpeed}
           onChange={(e) => setCycleSpeed(parseFloat(e.target.value))}
-          className="flex-1"
+          style={{ flex: 1 }}
         />
       </label>
     </div>
@@ -181,29 +217,32 @@ function MediaControls() {
   const [status, setStatus] = useState<string>('');
 
   if (sceneId !== 'kaleido' && sceneId !== 'tunnel') {
-    return <div className="text-[11px] text-white/40">This scene has no external media source.</div>;
+    return <div style={{ fontSize: 11, color: 'var(--c98-gray)' }}>This scene has no external media source.</div>;
   }
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          size="sm"
+          active={source === 'procedural'}
           onClick={() => {
             renderer.clearMedia();
             setParam('source', 'procedural');
             setStatus('Procedural');
           }}
-          className={btn(source === 'procedural')}
         >
           Procedural
-        </button>
-        <button onClick={() => imgRef.current?.click()} className={btn(source === 'image')}>
+        </Button>
+        <Button size="sm" active={source === 'image'} onClick={() => imgRef.current?.click()}>
           Image
-        </button>
-        <button onClick={() => vidRef.current?.click()} className={btn(source === 'video')}>
+        </Button>
+        <Button size="sm" active={source === 'video'} onClick={() => vidRef.current?.click()}>
           Video
-        </button>
-        <button
+        </Button>
+        <Button
+          size="sm"
+          active={source === 'camera'}
           onClick={async () => {
             try {
               await renderer.setMediaCamera();
@@ -213,12 +252,11 @@ function MediaControls() {
               setStatus('Camera blocked');
             }
           }}
-          className={btn(source === 'camera')}
         >
           Camera
-        </button>
+        </Button>
       </div>
-      {status && <div className="text-[11px] text-cyan-200/60">{status}</div>}
+      {status && <div style={{ fontSize: 11, color: 'var(--c98-navy)' }}>{status}</div>}
       <input
         ref={imgRef}
         type="file"
@@ -249,14 +287,6 @@ function MediaControls() {
   );
 }
 
-function btn(active: boolean) {
-  return `rounded-sm border px-2 py-0.5 text-[11px] uppercase tracking-wide transition ${
-    active
-      ? 'border-cyan-neon/60 bg-cyan-neon/20 text-cyan-100 shadow-neon'
-      : 'border-white/10 bg-white/5 text-white/55 hover:border-magenta-neon/40 hover:text-cyan-100'
-  }`;
-}
-
 function RiderQuality() {
   const rider = useStore((s) => s.rider);
   const setRider = useStore((s) => s.setRider);
@@ -267,16 +297,13 @@ function RiderQuality() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <button
-          onClick={() => setRider(!rider.enabled)}
-          className={btn(rider.enabled)}
-        >
+        <Button active={rider.enabled} onClick={() => setRider(!rider.enabled)}>
           Rider {rider.enabled ? 'On' : 'Off'}
-        </button>
+        </Button>
         <select
+          className="win-select"
           value={rider.skin}
           onChange={(e) => setRiderSkin(e.target.value)}
-          className="rounded bg-black/40 px-2 py-1 text-xs text-cyan-100"
         >
           {SKINS.map((s) => (
             <option key={s} value={s}>
@@ -286,18 +313,19 @@ function RiderQuality() {
         </select>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-[11px] text-cyan-200/70">Quality</span>
+        <span style={{ fontSize: 11, width: 50 }}>Quality</span>
         {(['low', 'medium', 'high'] as Quality[]).map((q) => (
-          <button
+          <Button
             key={q}
+            size="sm"
+            active={quality === q}
             onClick={() => {
               setQuality(q);
               renderer.setQuality(q);
             }}
-            className={btn(quality === q)}
           >
             {q}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

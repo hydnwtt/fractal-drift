@@ -6,6 +6,7 @@ import { useRenderer } from './EngineContext';
 import { descriptorsForScene } from '../scenes/registry';
 import type { ModSource } from '../audio/modulation';
 import { DEFAULT_ROUTES } from '../store';
+import { Button, Icon } from './retro/Win98';
 
 const SOURCES: ModSource[] = ['bass', 'mid', 'treble', 'rms', 'beat'];
 
@@ -51,27 +52,15 @@ export function AudioPanel() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <button
-          onClick={enableMic}
-          className={`rounded px-2 py-1 text-xs ${
-            audio.source === 'mic' ? 'bg-cyan-neon/30 text-cyan-100 shadow-neon' : 'bg-white/5 text-white/60'
-          }`}
-        >
-          🎤 Mic
-        </button>
-        <button
-          onClick={() => fileRef.current?.click()}
-          className={`rounded px-2 py-1 text-xs ${
-            audio.source === 'file' ? 'bg-cyan-neon/30 text-cyan-100 shadow-neon' : 'bg-white/5 text-white/60'
-          }`}
-        >
-          🎵 File
-        </button>
+      <div className="flex items-center gap-1">
+        <Button active={audio.source === 'mic'} onClick={enableMic}>
+          <Icon name="modem" /> Mic
+        </Button>
+        <Button active={audio.source === 'file'} onClick={() => fileRef.current?.click()}>
+          <Icon name="multimedia" /> File
+        </Button>
         {audio.enabled && (
-          <button onClick={disable} className="rounded bg-magenta-neon/20 px-2 py-1 text-xs text-magenta-neon">
-            Stop
-          </button>
+          <Button onClick={disable}>Stop</Button>
         )}
         <input
           ref={fileRef}
@@ -81,41 +70,46 @@ export function AudioPanel() {
           onChange={(e) => e.target.files?.[0] && enableFile(e.target.files[0])}
         />
       </div>
-      {err && <div className="text-[11px] text-magenta-neon">{err}</div>}
+      {err && (
+        <div className="win-status-cell" style={{ color: 'var(--text-danger, #aa0000)', gap: 4 }}>
+          <Icon name="msg_warning" /> {err}
+        </div>
+      )}
 
       <Meters />
 
-      <label className="flex items-center gap-2 text-[11px] text-cyan-200/70">
-        Sensitivity
+      <label className="flex items-center gap-2" style={{ fontSize: 11 }}>
+        <span style={{ width: 64 }}>Sensitivity</span>
         <input
           type="range"
+          className="win-slider"
           min={0}
           max={4}
           step={0.01}
           value={audio.gain}
           onChange={(e) => setAudio({ gain: parseFloat(e.target.value) })}
-          className="flex-1"
+          style={{ flex: 1 }}
         />
       </label>
 
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-wide text-cyan-200/70">Routes</span>
-          <button
+          <span style={{ fontSize: 11 }}>Routes</span>
+          <Button
+            size="sm"
             onClick={() =>
               addModulation({ source: 'bass', target: targets[0]?.id ?? '', amount: 0.5, mode: 'add' })
             }
-            className="rounded bg-white/5 px-2 py-0.5 text-[11px] text-cyan-100 hover:bg-white/10"
           >
             + Add
-          </button>
+          </Button>
         </div>
         {audio.modulations.map((m, i) => (
-          <div key={i} className="flex items-center gap-1 text-[11px]">
+          <div key={i} className="flex items-center gap-1" style={{ fontSize: 11 }}>
             <select
+              className="win-select"
               value={m.source}
               onChange={(e) => updateModulation(i, { source: e.target.value as ModSource })}
-              className="rounded bg-black/40 px-1 py-0.5 text-cyan-100"
             >
               {SOURCES.map((s) => (
                 <option key={s} value={s}>
@@ -123,11 +117,11 @@ export function AudioPanel() {
                 </option>
               ))}
             </select>
-            <span className="text-white/40">→</span>
+            <span style={{ color: 'var(--c98-gray)' }}>→</span>
             <select
+              className="win-select min-w-0 flex-1"
               value={m.target}
               onChange={(e) => updateModulation(i, { target: e.target.value })}
-              className="min-w-0 flex-1 rounded bg-black/40 px-1 py-0.5 text-cyan-100"
             >
               {targets.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -137,18 +131,21 @@ export function AudioPanel() {
             </select>
             <input
               type="number"
+              className="win-number"
               step={0.1}
               value={m.amount}
               onChange={(e) => updateModulation(i, { amount: parseFloat(e.target.value) || 0 })}
-              className="w-12 rounded bg-black/40 px-1 py-0.5 text-cyan-100"
+              style={{ width: 48 }}
             />
-            <button onClick={() => removeModulation(i)} className="px-1 text-magenta-neon">
+            <Button size="sm" onClick={() => removeModulation(i)} aria-label="remove route">
               ✕
-            </button>
+            </Button>
           </div>
         ))}
         {audio.modulations.length === 0 && (
-          <div className="text-[11px] text-white/40">No routes. Enable a source to load defaults.</div>
+          <div style={{ fontSize: 11, color: 'var(--c98-gray)' }}>
+            No routes. Enable a source to load defaults.
+          </div>
         )}
       </div>
     </div>
@@ -181,13 +178,9 @@ function Meters() {
     <div ref={barsRef} className="flex flex-col gap-1">
       {(['bass', 'mid', 'treble', 'beat'] as const).map((b) => (
         <div key={b} className="flex items-center gap-2">
-          <span className="w-10 text-[10px] uppercase text-cyan-200/60">{b}</span>
-          <div className="h-1.5 flex-1 overflow-hidden rounded bg-white/5">
-            <div
-              data-b={b}
-              className="h-full rounded bg-gradient-to-r from-cyan-neon to-magenta-neon"
-              style={{ width: '0%' }}
-            />
+          <span style={{ width: 40, fontSize: 11, textTransform: 'uppercase' }}>{b}</span>
+          <div className="win-meter-track" style={{ flex: 1 }}>
+            <div data-b={b} className="win-meter-fill" />
           </div>
         </div>
       ))}

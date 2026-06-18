@@ -1,8 +1,10 @@
 // A single control generated from a ParamDescriptor — the UI half of the
-// "ParamDescriptor is the single source of truth" contract.
+// "ParamDescriptor is the single source of truth" contract. Skinned as Win9x
+// chrome: a trackbar slider, beveled toggle, sunken combo, and number fields.
 
 import type { ParamDescriptor, ParamValue } from '../engine/types';
 import { useStore } from '../store';
+import { Button } from './retro/Win98';
 
 export function Control({ desc }: { desc: ParamDescriptor }) {
   const value = useStore((s) => s.params[desc.id]);
@@ -15,17 +17,17 @@ export function Control({ desc }: { desc: ParamDescriptor }) {
 
   return (
     <div className="flex flex-col gap-1 py-1">
-      <div className="flex items-center justify-between text-[11px] uppercase tracking-wide text-cyan-200/70">
+      <div className="flex items-center justify-between" style={{ fontSize: 11, color: 'var(--text-body)' }}>
         <span className="flex items-center gap-1">
           {desc.label}
           {modulated && (
-            <span title="audio-modulated" className="text-magenta-neon">
-              ◉
+            <span title="audio-modulated" style={{ color: 'var(--c98-navy)', fontWeight: 700 }}>
+              ●
             </span>
           )}
         </span>
         {(desc.kind === 'float' || desc.kind === 'int') && (
-          <span className="text-cyan-100/90 tabular-nums">
+          <span className="win-field tabular-nums" style={{ padding: '0 4px', minWidth: 44, textAlign: 'right' }}>
             {typeof value === 'number' ? value.toFixed(desc.kind === 'int' ? 0 : 2) : ''}
           </span>
         )}
@@ -42,6 +44,7 @@ function renderInput(desc: ParamDescriptor, value: ParamValue, set: (v: ParamVal
       return (
         <input
           type="range"
+          className="win-slider"
           min={desc.min}
           max={desc.max}
           step={desc.step ?? (desc.kind === 'int' ? 1 : 0.01)}
@@ -51,21 +54,16 @@ function renderInput(desc: ParamDescriptor, value: ParamValue, set: (v: ParamVal
       );
     case 'bool':
       return (
-        <button
-          onClick={() => set(!value)}
-          className={`self-start rounded px-2 py-0.5 text-xs ${
-            value ? 'bg-cyan-neon/30 text-cyan-100 shadow-neon' : 'bg-white/5 text-white/50'
-          }`}
-        >
+        <Button active={!!value} size="sm" className="self-start" onClick={() => set(!value)}>
           {value ? 'On' : 'Off'}
-        </button>
+        </Button>
       );
     case 'enum':
       return (
         <select
+          className="win-select"
           value={String(value)}
           onChange={(e) => set(e.target.value)}
-          className="rounded bg-black/40 px-2 py-1 text-xs text-cyan-100 outline-none ring-1 ring-cyan-neon/20"
         >
           {desc.options!.map((o) => (
             <option key={o} value={o}>
@@ -82,6 +80,8 @@ function renderInput(desc: ParamDescriptor, value: ParamValue, set: (v: ParamVal
             <input
               key={i}
               type="number"
+              className="win-number"
+              style={{ width: '100%' }}
               step={0.01}
               value={v[i]}
               onChange={(e) => {
@@ -89,7 +89,6 @@ function renderInput(desc: ParamDescriptor, value: ParamValue, set: (v: ParamVal
                 nv[i] = parseFloat(e.target.value) || 0;
                 set(nv);
               }}
-              className="w-full rounded bg-black/40 px-2 py-1 text-xs text-cyan-100 outline-none ring-1 ring-cyan-neon/20"
             />
           ))}
         </div>

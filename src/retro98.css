@@ -1,0 +1,429 @@
+/* ============================================================================
+   Retro '98 Design System  —  ported from the Claude Design handoff
+   "Retro '98 Design System" (Windows 9x desktop language).
+
+   Scope: this skins ONLY the editing UI (control panel, sliders, tabs, presets,
+   export, audio). The fractal render is untouched. Depth is built from layered
+   1px box-shadow bevels — never blur, never rounded corners.
+   ============================================================================ */
+
+:root {
+  /* ---- Base system palette ---- */
+  --c98-silver: #c0c0c0;
+  --c98-silver-light: #dfdfdf;
+  --c98-white: #ffffff;
+  --c98-gray: #808080;
+  --c98-gray-dark: #404040;
+  --c98-black: #000000;
+
+  --c98-navy: #000080;
+  --c98-azure: #1084d0;
+  --c98-navy-mute: #7f7f7f;
+  --c98-azure-mute: #b5b5b5;
+  --c98-teal: #008080;
+
+  --c98-blue-link: #0000ee;
+  --c98-purple-visited: #551a8b;
+  --c98-red: #aa0000;
+  --c98-green: #008000;
+  --c98-yellow: #ffff80;
+  --c98-hotpink: #ff00ff;
+
+  /* ---- Semantic aliases ---- */
+  --surface-desktop: var(--c98-teal);
+  --surface-chrome: var(--c98-silver);
+  --surface-field: var(--c98-white);
+  --surface-tooltip: var(--c98-yellow);
+
+  --text-body: var(--c98-black);
+  --text-on-titlebar: var(--c98-white);
+  --text-disabled: var(--c98-gray);
+
+  --selection-bg: var(--c98-navy);
+  --selection-fg: var(--c98-white);
+
+  /* ---- Typography (system stacks — authentic Win9x used OS fonts) ---- */
+  --font-chrome: "MS Sans Serif", Tahoma, Geneva, Verdana, sans-serif;
+  --font-serif: "Times New Roman", Times, Georgia, serif;
+  --font-mono: "Courier New", "Lucida Console", monospace;
+  --fs-chrome: 11px;
+  --fs-body: 13px;
+
+  /* ---- Spacing / metrics ---- */
+  --titlebar-h: 20px;
+  --control-h: 23px;
+
+  /* ============================ The bevel system ============================ */
+  /* Raised — buttons, window chrome, raised panels */
+  --bevel-out:
+    inset -1px -1px 0 var(--c98-black),
+    inset  1px  1px 0 var(--c98-white),
+    inset -2px -2px 0 var(--c98-gray),
+    inset  2px  2px 0 var(--c98-silver-light);
+
+  /* Pressed — a button while held (rings invert) */
+  --bevel-in:
+    inset  1px  1px 0 var(--c98-black),
+    inset -1px -1px 0 var(--c98-white),
+    inset  2px  2px 0 var(--c98-gray),
+    inset -2px -2px 0 var(--c98-silver-light);
+
+  /* Sunken well — text fields, list boxes, thumbnails, meters */
+  --bevel-field:
+    inset -1px -1px 0 var(--c98-white),
+    inset  1px  1px 0 var(--c98-gray),
+    inset -2px -2px 0 var(--c98-silver-light),
+    inset  2px  2px 0 var(--c98-black);
+
+  /* Single-line groove / divider */
+  --bevel-groove:
+    inset -1px -1px 0 var(--c98-white),
+    inset  1px  1px 0 var(--c98-gray);
+
+  /* Thin raised — toolbar / status segments */
+  --bevel-thin-out:
+    inset -1px -1px 0 var(--c98-gray),
+    inset  1px  1px 0 var(--c98-white);
+
+  /* The only cast shadow Win9x has: a hard 2px black offset (dialogs, menus) */
+  --shadow-hard: 2px 2px 0 rgba(0, 0, 0, 0.5);
+
+  /* Title-bar gradient */
+  --gradient-titlebar: linear-gradient(90deg, var(--c98-navy) 0%, var(--c98-azure) 100%);
+
+  --focus-outline: 1px dotted var(--c98-black);
+}
+
+::selection { background: var(--selection-bg); color: var(--selection-fg); }
+
+/* ============================== Window chrome ============================== */
+.win-window {
+  background: var(--surface-chrome);
+  box-shadow: var(--bevel-out), var(--shadow-hard);
+  padding: 3px;
+  font-family: var(--font-chrome);
+  font-size: var(--fs-chrome);
+  color: var(--text-body);
+  line-height: 1.1;
+}
+
+.win-titlebar {
+  height: var(--titlebar-h);
+  background: var(--gradient-titlebar);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px 0 3px;
+  margin-bottom: 2px;
+  user-select: none;
+}
+.win-caption {
+  flex: 1;
+  color: var(--text-on-titlebar);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+/* caption-control buttons (minimize / close) */
+.win-caption-btn {
+  width: 16px;
+  height: 14px;
+  background: var(--surface-chrome);
+  box-shadow: var(--bevel-out);
+  border: none;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  color: var(--c98-black);
+  font-family: var(--font-chrome);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.win-caption-btn:active { box-shadow: var(--bevel-in); }
+
+/* menu / toolbar strip under the title bar */
+.win-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px;
+  margin-bottom: 2px;
+}
+.win-menu-item {
+  font-family: var(--font-chrome);
+  font-size: 11px;
+  color: var(--text-body);
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.win-menu-item:hover { background: var(--c98-navy); color: var(--c98-white); }
+
+/* ============================== Push button =============================== */
+.win-btn {
+  font: 400 11px/1 var(--font-chrome);
+  color: var(--text-body);
+  background: var(--surface-chrome);
+  border: none;
+  border-radius: 0;
+  min-height: 23px;
+  padding: 3px 12px;
+  box-shadow: var(--bevel-out);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+  position: relative;
+  outline: none;
+}
+.win-btn:active,
+.win-btn.is-active {
+  box-shadow: var(--bevel-in);
+}
+.win-btn:active > *,
+.win-btn.is-active > * { transform: translate(1px, 1px); }
+.win-btn.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: var(--focus-outline);
+  pointer-events: none;
+}
+.win-btn.win-btn-sm {
+  min-height: 18px;
+  padding: 1px 8px;
+}
+.win-btn:disabled {
+  color: var(--text-disabled);
+  text-shadow: 1px 1px 0 var(--c98-white);
+  cursor: default;
+}
+.win-btn img { image-rendering: pixelated; display: block; }
+
+/* ============================== Group box ================================= */
+.win-fieldset {
+  border: 1px solid var(--c98-white);
+  border-top-color: var(--c98-gray);
+  border-left-color: var(--c98-gray);
+  margin: 0;
+  padding: 10px 8px 8px;
+  position: relative;
+  box-shadow: 1px 1px 0 var(--c98-white), inset 1px 1px 0 var(--c98-gray);
+  background: transparent;
+}
+.win-legend {
+  font-size: 11px;
+  color: var(--text-body);
+  padding: 0 4px;
+  background: var(--surface-chrome);
+  margin-left: -4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ============================== Sunken field ============================== */
+.win-field {
+  background: var(--surface-field);
+  box-shadow: var(--bevel-field);
+  color: var(--text-body);
+  font-family: var(--font-chrome);
+  font-size: 11px;
+  border: none;
+  border-radius: 0;
+  padding: 3px 6px;
+  outline: none;
+}
+.win-field:focus { outline: none; }
+
+/* native selects + number inputs styled as sunken combo fields */
+.win-select,
+.win-number {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--surface-field);
+  box-shadow: var(--bevel-field);
+  color: var(--text-body);
+  font-family: var(--font-chrome);
+  font-size: 11px;
+  border: none;
+  border-radius: 0;
+  padding: 2px 6px;
+  height: 21px;
+  outline: none;
+}
+.win-select {
+  padding-right: 18px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--c98-black) 50%),
+    linear-gradient(135deg, var(--c98-black) 50%, transparent 50%);
+  background-position: calc(100% - 8px) 9px, calc(100% - 4px) 9px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* ================================ Tabs =================================== */
+.win-tabstrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  padding-left: 2px;
+  position: relative;
+  z-index: 1;
+  margin-bottom: -2px;
+}
+.win-tab {
+  font: 400 11px/1 var(--font-chrome);
+  color: var(--text-body);
+  background: var(--surface-chrome);
+  border: none;
+  border-radius: 0;
+  padding: 4px 10px;
+  margin-bottom: 2px;
+  box-shadow:
+    inset 1px 1px 0 var(--c98-white),
+    inset -1px 0 0 var(--c98-gray),
+    inset -1px -1px 0 var(--c98-gray);
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  user-select: none;
+}
+.win-tab.is-active {
+  padding: 5px 10px 6px;
+  margin-bottom: 0;
+  z-index: 2;
+  box-shadow:
+    inset 1px 1px 0 var(--c98-white),
+    inset -1px 0 0 var(--c98-gray);
+}
+
+/* ============================== Status bar =============================== */
+.win-statusbar {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-chrome);
+  font-family: var(--font-chrome);
+  font-size: 11px;
+  color: var(--text-body);
+}
+.win-status-cell {
+  box-shadow: var(--bevel-groove);
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.win-status-cell img { image-rendering: pixelated; }
+
+/* ============================ Sunken info well =========================== */
+.win-well {
+  background: var(--surface-field);
+  box-shadow: var(--bevel-field);
+  padding: 6px 8px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-body);
+}
+
+/* =============================== Progress =============================== */
+.win-meter-track {
+  background: var(--surface-field);
+  box-shadow: var(--bevel-field);
+  height: 12px;
+  padding: 1px;
+  overflow: hidden;
+}
+.win-meter-fill {
+  height: 100%;
+  background: var(--c98-navy);
+  /* Win9x progress is chunked — fake the segment gaps with a repeating overlay */
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--c98-navy) 0,
+    var(--c98-navy) 6px,
+    var(--surface-field) 6px,
+    var(--surface-field) 8px
+  );
+  width: 0;
+}
+
+/* =============================== Sliders ================================ */
+/* Win9x trackbar: a sunken groove with a raised rectangular thumb. */
+input[type="range"].win-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 21px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+input[type="range"].win-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--c98-silver);
+  box-shadow: var(--bevel-field);
+}
+input[type="range"].win-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 21px;
+  margin-top: -9px;
+  background: var(--surface-chrome);
+  box-shadow: var(--bevel-out);
+  border: none;
+  border-radius: 0;
+}
+input[type="range"].win-slider::-moz-range-track {
+  height: 4px;
+  background: var(--c98-silver);
+  box-shadow: var(--bevel-field);
+}
+input[type="range"].win-slider::-moz-range-thumb {
+  width: 11px;
+  height: 21px;
+  background: var(--surface-chrome);
+  box-shadow: var(--bevel-out);
+  border: none;
+  border-radius: 0;
+}
+
+/* ============================== Scrollbars ============================== */
+.win-scroll::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.win-scroll::-webkit-scrollbar-track {
+  background: var(--c98-silver);
+  background-image: repeating-conic-gradient(
+    var(--c98-silver) 0 25%, var(--c98-white) 0 50%
+  );
+  background-size: 2px 2px;
+}
+.win-scroll::-webkit-scrollbar-thumb {
+  background: var(--surface-chrome);
+  box-shadow: var(--bevel-out);
+  border-radius: 0;
+}
+.win-scroll::-webkit-scrollbar-corner { background: var(--c98-silver); }
