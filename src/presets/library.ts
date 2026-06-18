@@ -53,4 +53,14 @@ export const LIBRARY: Record<SceneId, Preset[]> = {
     mk('flames', 'Nova Bloom', { flamePreset: 'nova', brightness: 1.6 }, 'plasma', 0.4),
     mk('flames', 'Lotus', { flamePreset: 'lotus', brightness: 1.3 }, 'lagoon', 0.3),
   ],
+  grid: [
+    mk('grid', 'Outrun', { gridSpeed: 2.0, sunSize: 0.34, sunStripes: 11, mountains: 0.6 }, 'neon', 0.3),
+    mk('grid', 'Miami Dawn', { gridSpeed: 1.0, sunSize: 0.42, starDensity: 0.7, mountains: 0.3 }, 'ember', 0.2),
+    mk('grid', 'Hyperspace', { gridSpeed: 4.0, gridGlow: 1.4, sunSize: 0.18, mountains: 0 }, 'voltage', 0.6),
+  ],
+  currents: [
+    mk('currents', 'Liquid Chrome', { flowSpeed: 0.7, lineDensity: 26, wobble: 1.1, ballPush: 0.5, ballAuto: true }, 'bruise', 0.3),
+    mk('currents', 'Slow Tide', { flowSpeed: 0.35, lineDensity: 18, wobble: 0.8, ballRadius: 0.3, ballAuto: true }, 'lagoon', 0.2),
+    mk('currents', 'Riptide', { flowSpeed: 1.6, lineDensity: 40, wobble: 1.8, ballPush: 0.9, ballAuto: true }, 'plasma', 0.4),
+  ],
 };

@@ -61,7 +61,7 @@ export class Renderer {
   private cssW = 1;
   private cssH = 1;
 
-  private nav: NavState = { centerX: 0, centerY: 0, zoom: 1, yaw: 0, pitch: 0 };
+  private nav: NavState = { centerX: 0, centerY: 0, zoom: 1, yaw: 0, pitch: 0, ballX: 0, ballY: 0 };
   private audioFrame: AudioFrame = EMPTY_AUDIO;
   private overlay: OverlayInfo = {
     sceneId: 'escape',
@@ -141,9 +141,19 @@ export class Renderer {
   }
 
   resetNav(sceneId: SceneId) {
-    this.nav = { centerX: 0, centerY: 0, zoom: 1, yaw: 0, pitch: 0 };
+    this.nav = { centerX: 0, centerY: 0, zoom: 1, yaw: 0, pitch: 0, ballX: 0, ballY: 0 };
     if (sceneId === 'escape') this.nav.zoom = 0.6;
     if (sceneId === 'folding') this.nav.zoom = 0.8;
+  }
+
+  // Convert a client pointer position to aspect-corrected screen space
+  // (matches the shader's screenP: short axis in [-1,1]).
+  private pointerToScreen(clientX: number, clientY: number): [number, number] {
+    const rect = this.canvas.getBoundingClientRect();
+    const aspect = rect.width / rect.height;
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+    return [nx * aspect, -ny];
   }
 
   // ---- sizing ----
@@ -435,7 +445,16 @@ export class Renderer {
   private onPointerDown = (e: PointerEvent) => {
     this.dragging = true;
     this.lastPointer = { x: e.clientX, y: e.clientY };
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+    if (this.currentSceneId === 'currents') {
+      const [bx, by] = this.pointerToScreen(e.clientX, e.clientY);
+      this.nav.ballX = bx;
+      this.nav.ballY = by;
+    }
+    try {
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+    } catch {
+      /* synthetic or already-released pointer — capture is best-effort */
+    }
   };
   private onPointerMove = (e: PointerEvent) => {
     if (!this.dragging) return;
@@ -443,6 +462,12 @@ export class Renderer {
     const dy = e.clientY - this.lastPointer.y;
     this.lastPointer = { x: e.clientX, y: e.clientY };
     const id = this.currentSceneId;
+    if (id === 'currents') {
+      const [bx, by] = this.pointerToScreen(e.clientX, e.clientY);
+      this.nav.ballX = bx;
+      this.nav.ballY = by;
+      return;
+    }
     if (id === 'raymarch') {
       this.nav.yaw -= dx * 0.005;
       this.nav.pitch = Math.max(-1.2, Math.min(1.2, this.nav.pitch + dy * 0.004));

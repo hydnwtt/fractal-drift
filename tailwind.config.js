@@ -6,10 +6,12 @@ export default {
       colors: {
         cyan: { neon: '#22e1ff' },
         magenta: { neon: '#ff3df0' },
+        sunset: { orange: '#ff7a3d', gold: '#ffd23d', hot: '#ff2e63' },
         panel: 'rgba(10, 14, 24, 0.72)',
       },
       fontFamily: {
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['Orbitron', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Share Tech Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         neon: '0 0 18px rgba(34, 225, 255, 0.35)',

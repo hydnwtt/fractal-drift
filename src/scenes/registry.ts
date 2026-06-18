@@ -19,6 +19,8 @@ import { foldingEntry } from './folding';
 import { raymarchEntry } from './raymarch';
 import { livingEntry } from './living';
 import { flamesEntry } from './flames';
+import { gridEntry } from './grid';
+import { currentsEntry } from './currents';
 
 export const SCENES: SceneEntry[] = [
   escapeEntry,
@@ -28,6 +30,8 @@ export const SCENES: SceneEntry[] = [
   raymarchEntry,
   livingEntry,
   flamesEntry,
+  gridEntry,
+  currentsEntry,
 ];
 
 export const SCENE_BY_ID = new Map(SCENES.map((s) => [s.id, s]));

@@ -84,6 +84,16 @@ export const DEFAULT_ROUTES: Record<SceneId, Modulation[]> = {
     { source: 'bass', target: 'brightness', amount: 0.5, mode: 'add' },
     { source: 'beat', target: 'flameRotation', amount: 0.6, mode: 'add' },
   ],
+  grid: [
+    { source: 'bass', target: 'gridSpeed', amount: 0.7, mode: 'add' },
+    { source: 'beat', target: 'gridGlow', amount: 0.6, mode: 'add' },
+    { source: 'treble', target: 'sunSize', amount: 0.3, mode: 'add' },
+  ],
+  currents: [
+    { source: 'bass', target: 'ballPush', amount: 0.6, mode: 'add' },
+    { source: 'treble', target: 'wobble', amount: 0.5, mode: 'add' },
+    { source: 'beat', target: 'ballRadius', amount: 0.4, mode: 'add' },
+  ],
 };
 
 export const useStore = create<State>((set, get) => ({

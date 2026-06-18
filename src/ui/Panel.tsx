@@ -27,10 +27,12 @@ export function Panel() {
   }
 
   return (
-    <div className="glass scrollbar-thin flex h-full w-[320px] flex-col gap-3 overflow-y-auto rounded-2xl p-3 text-white">
+    <div className="glass scanlines scrollbar-thin flex h-full w-[330px] flex-col gap-3 overflow-y-auto rounded-lg p-3 font-mono text-white">
       <Header />
       <SceneTabs />
-      <p className="text-[11px] leading-snug text-white/45">{entry.description}</p>
+      <p className="border-l-2 border-magenta-neon/50 pl-2 text-[11px] leading-snug text-cyan-100/55">
+        {entry.description}
+      </p>
 
       <Section title="Source / Media" defaultOpen>
         <MediaControls />
@@ -73,20 +75,18 @@ function Header() {
   const setUiHidden = useStore((s) => s.setUiHidden);
   return (
     <div className="flex items-center justify-between">
-      <h1 className="neon-text text-sm font-bold tracking-widest text-cyan-100">
-        FRACTAL<span className="text-magenta-neon">DRIFT</span>
-      </h1>
+      <h1 className="brand text-base">FRACTAL DRIFT</h1>
       <div className="flex gap-1">
         <button
           onClick={togglePlay}
-          className="rounded bg-white/5 px-2 py-1 text-xs text-cyan-100 hover:bg-white/10"
+          className="rounded-sm border border-cyan-neon/40 bg-cyan-neon/10 px-2 py-1 text-xs text-cyan-100 shadow-neon transition hover:bg-cyan-neon/20"
           title="Play/Pause (Space)"
         >
           {playing ? '⏸' : '▶'}
         </button>
         <button
           onClick={() => setUiHidden(true)}
-          className="rounded bg-white/5 px-2 py-1 text-xs text-cyan-100 hover:bg-white/10"
+          className="rounded-sm border border-magenta-neon/40 bg-magenta-neon/10 px-2 py-1 text-xs text-magenta-neon transition hover:bg-magenta-neon/20"
           title="Hide UI (H)"
         >
           ⤫
@@ -107,13 +107,16 @@ function Section({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="rounded-lg bg-black/20 p-2">
+    <div className="rounded-sm border border-white/5 bg-black/30 p-2">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-cyan-200/80"
+        className="section-label flex w-full items-center justify-between text-[11px] font-semibold uppercase text-cyan-200/85"
       >
-        {title}
-        <span className="text-white/40">{open ? '−' : '+'}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-[3px] bg-magenta-neon shadow-neon-magenta" />
+          {title}
+        </span>
+        <span className="text-magenta-neon/70">{open ? '▾' : '▸'}</span>
       </button>
       {open && <div className="mt-2 flex flex-col gap-1">{children}</div>}
     </div>
@@ -247,8 +250,10 @@ function MediaControls() {
 }
 
 function btn(active: boolean) {
-  return `rounded px-2 py-0.5 text-[11px] ${
-    active ? 'bg-cyan-neon/30 text-cyan-100 shadow-neon' : 'bg-white/5 text-white/60 hover:bg-white/10'
+  return `rounded-sm border px-2 py-0.5 text-[11px] uppercase tracking-wide transition ${
+    active
+      ? 'border-cyan-neon/60 bg-cyan-neon/20 text-cyan-100 shadow-neon'
+      : 'border-white/10 bg-white/5 text-white/55 hover:border-magenta-neon/40 hover:text-cyan-100'
   }`;
 }
 

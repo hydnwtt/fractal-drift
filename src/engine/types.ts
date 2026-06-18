@@ -8,7 +8,9 @@ export type SceneId =
   | 'folding'
   | 'raymarch'
   | 'living'
-  | 'flames';
+  | 'flames'
+  | 'grid'
+  | 'currents';
 
 export type ParamValue = number | boolean | string | [number, number];
 
@@ -85,6 +87,10 @@ export type NavState = {
   // Look angles for 3D scenes (radians).
   yaw: number;
   pitch: number;
+  // Draggable "ball" position (aspect-corrected screen space) for the Currents
+  // scene; updated by pointer drag when auto-move is off.
+  ballX: number;
+  ballY: number;
 };
 
 export type PaletteUniform = {

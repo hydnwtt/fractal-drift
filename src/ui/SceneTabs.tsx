@@ -10,10 +10,10 @@ export function SceneTabs() {
         <button
           key={s.id}
           onClick={() => setScene(s.id)}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+          className={`section-label rounded-sm border px-2.5 py-1 text-[11px] uppercase tracking-wide transition ${
             sceneId === s.id
-              ? 'bg-gradient-to-r from-cyan-neon/40 to-magenta-neon/40 text-white shadow-neon'
-              : 'bg-white/5 text-white/60 hover:bg-white/10'
+              ? 'border-cyan-neon/70 bg-gradient-to-r from-cyan-neon/30 to-magenta-neon/30 text-white shadow-neon'
+              : 'border-white/10 bg-white/5 text-white/55 hover:border-magenta-neon/50 hover:text-cyan-100'
           }`}
           title={`${s.label} (${i + 1})`}
         >

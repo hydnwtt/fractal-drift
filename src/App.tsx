@@ -148,12 +148,15 @@ export default function App() {
         {uiHidden && (
           <button
             onClick={() => useStore.getState().setUiHidden(false)}
-            className="glass absolute right-3 top-3 z-20 rounded-lg px-3 py-1.5 text-xs text-cyan-100 opacity-40 transition hover:opacity-100"
+            className="glass section-label absolute right-3 top-3 z-20 rounded-sm px-3 py-1.5 text-xs uppercase tracking-wide text-cyan-100 opacity-50 transition hover:opacity-100"
             title="Show UI (H)"
           >
             ☰ Controls
           </button>
         )}
+
+        {/* faint CRT scanline + vignette ambience over the whole view */}
+        <div className="crt-overlay" />
       </div>
     </EngineContext.Provider>
   );
